@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="chip"><i></i> Edge AI · Live Detection</span>
+      <h1>See the animal <span class="grad">before it becomes an encounter.</span></h1>
+      <p class="lead">SENTINEX streams an ESP32-CAM to a YOLOv8 model that tells a <b style="color:var(--coral)">dog</b> from a <b style="color:var(--amber)">monkey</b> in real time, then triggers a controlled, non-lethal buzzer response and logs every event with its location.</p>
+      <div class="cta">
+        <a class="btn" href="{{ url_for('register') }}">Register your device →</a>
+        <a class="btn ghost" href="{{ url_for('dashboard') }}">Open dashboard</a>
+      </div>
+      <div class="tags"><span class="tag dog">🐕 Dog detection</span><span class="tag monkey">🐒 Monkey detection</span><span class="tag buzz">🔔 Species-aware buzzer</span></div>
+    </div>
+    <div class="radar-card" aria-hidden="true">
+      <div class="radar"><div class="sweep"></div></div>
+      <div class="blip dog">🐕</div><span class="radar-label dog">DOG · 92%</span>
+      <div class="blip monkey">🐒</div><span class="radar-label monkey">MONKEY · 88%</span>
+    </div>
+  </div>
+</section>
+
+<section class="s" style="padding-top:10px">
+  <div class="wrap">
+    <div class="statstrip">
+      <div class="stat dev"><b>{{ stats.devices }}</b><span>Registered devices</span></div>
+      <div class="stat all"><b>{{ stats.total }}</b><span>Total detections logged</span></div>
+      <div class="stat dog"><b>{{ stats.dogs }}</b><span>Dog alerts</span></div>
+      <div class="stat monkey"><b>{{ stats.monkeys }}</b><span>Monkey alerts</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="s">
+  <div class="wrap">
+    <div class="sec-head"><div class="kicker">How it works</div><h2>From camera to buzzer in a fraction of a second</h2>
+      <p class="muted">A low-cost edge device does the seeing; the server does the thinking.</p></div>
+    <div class="pipe">
+      <div class="step"><div class="ico c-green">📷</div><h3>Capture</h3><p class="muted">ESP32-CAM grabs a JPEG frame at your chosen resolution.</p></div>
+      <div class="step"><div class="ico c-cyan">📡</div><h3>Stream</h3><p class="muted">Frames are POSTed over Wi-Fi to the Flask server along with the device number.</p></div>
+      <div class="step"><div class="ico c-violet">🧠</div><h3>Detect</h3><p class="muted">YOLOv8 identifies dogs and monkeys and draws bounding boxes with confidence.</p></div>
+      <div class="step"><div class="ico c-amber">🔔</div><h3>Respond</h3><p class="muted">The reply tells the ESP32 to ring the buzzer; the event is saved with a snapshot.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s">
+  <div class="wrap">
+    <div class="sec-head"><div class="kicker">Why SENTINEX</div><h2>Context-aware, not just motion-aware</h2></div>
+    <div class="grid g3">
+      <div class="card"><div class="ico c-coral">🎯</div><h3>Species identification</h3><p class="muted">Different animals, different responses. Dogs and monkeys get distinct alert patterns instead of one generic alarm.</p></div>
+      <div class="card"><div class="ico c-cyan">🗺️</div><h3>Location-aware dashboard</h3><p class="muted">Every device is registered with latitude and longitude and shown live on a map next to its camera feed.</p></div>
+      <div class="card"><div class="ico c-green">🧾</div><h3>Evidence history</h3><p class="muted">Each detection stores time, device, confidence and a snapshot. Filter by species and export to CSV.</p></div>
+      <div class="card"><div class="ico c-violet">⚡</div><h3>Edge AI, low cost</h3><p class="muted">An ESP32-CAM, a buzzer and a laptop are enough. Scalable to many nodes.</p></div>
+      <div class="card"><div class="ico c-amber">🕊️</div><h3>Non-lethal response</h3><p class="muted">A controlled sound deterrent that reduces fear and conflict without harming animals.</p></div>
+      <div class="card"><div class="ico c-green">🔒</div><h3>Private by design</h3><p class="muted">Accounts, hashed passwords and per-user device access. Your feeds stay on your own server.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s">
+  <div class="wrap">
+    <div class="sec-head"><div class="kicker">Where it helps</div><h2>Built for shared spaces</h2></div>
+    <div class="grid g4">
+      <div class="card"><div class="ico c-green">🏙️</div><h3>Public spaces</h3><p class="muted">Parks, bus stands and pedestrian zones.</p></div>
+      <div class="card"><div class="ico c-amber">🌾</div><h3>Agricultural fields</h3><p class="muted">Protect crops from monkey raids.</p></div>
+      <div class="card"><div class="ico c-cyan">🏘️</div><h3>Residential areas</h3><p class="muted">Gated communities and colonies.</p></div>
+      <div class="card"><div class="ico c-violet">🎓</div><h3>Educational campuses</h3><p class="muted">Safer routes for students and staff.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s">
+  <div class="wrap"><div class="cta-band">
+    <h2>Ready to put a sentinel on watch?</h2>
+    <p class="muted" style="margin-bottom:22px">Create an account, register your ESP32-CAM with its location and go live in minutes.</p>
+    <a class="btn" href="{{ url_for('register') }}">Get started</a>
+  </div></div>
+</section>
+{% endblock %}

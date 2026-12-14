@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}SENTINEX{% endblock %} · Human–Animal Safety</title>
+<meta name="description" content="SENTINEX - AI-driven intelligent system for proactive human-animal safety. Real-time dog and monkey detection with YOLOv8 and ESP32-CAM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="{{ url_for('index') }}">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="48" y2="48"><stop stop-color="#2ee59d"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+        <path d="M24 3 42 10v14c0 11-8 18-18 21C14 42 6 35 6 24V10z" stroke="url(#lg)" stroke-width="2.5" fill="rgba(46,229,157,.1)"/>
+        <path d="M13 24c3-5 7-7.5 11-7.5S32 19 35 24c-3 5-7 7.5-11 7.5S16 29 13 24z" stroke="#2ee59d" stroke-width="2"/>
+        <circle cx="24" cy="24" r="4" fill="#ffb02e"/>
+      </svg>
+      <span>SENTINEX<small>HUMAN–ANIMAL SAFETY</small></span>
+    </a>
+    <button class="burger" aria-label="Menu" onclick="document.getElementById('links').classList.toggle('open')">☰</button>
+    <nav class="links" id="links">
+      {% set ep = request.endpoint %}
+      <a href="{{ url_for('index') }}" class="{{ 'active' if ep=='index' }}">Home</a>
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if ep=='dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('history') }}" class="{{ 'active' if ep=='history' }}">History</a>
+      <a href="{{ url_for('about') }}" class="{{ 'active' if ep=='about' }}">About</a>
+      <a href="{{ url_for('contact') }}" class="{{ 'active' if ep=='contact' }}">Contact</a>
+      {% if user %}
+        <form method="post" action="{{ url_for('logout') }}" style="display:inline">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <button class="linkbtn" type="submit">Logout ({{ user['name'].split()[0] }})</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="{{ 'active' if ep=='login' }}">Login</a>
+        <a class="btn sm" href="{{ url_for('register') }}">Register</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+{% with msgs = get_flashed_messages(with_categories=true) %}
+{% if msgs %}<div class="flashes">{% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+{% endwith %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer>
+  <div class="wrap">
+    <div><b style="color:var(--text)">SENTINEX</b> · AI-Driven Intelligent System for Proactive Human–Animal Safety</div>
+    <div>RCE × RTIH Innovation Challenge · Ramachandra College of Engineering · © {{ year }}</div>
+  </div>
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+<div class="page"><div class="wrap">
+  <div class="page-head">
+    <div><span class="chip"><i></i> Evidence log</span><h1 style="margin-top:10px">Detection history</h1></div>
+    <a class="btn ghost" href="{{ url_for('history_csv', **args) }}">⬇ Export CSV</a>
+  </div>
+
+  <div class="card" style="margin-bottom:20px">
+    <h3>Last 7 days</h3>
+    <canvas id="chart" height="90" data-chart='{{ chart|tojson }}'></canvas>
+  </div>
+
+  <form class="card filters" method="get" style="margin-bottom:20px">
+    <div><label>Device</label><select name="device"><option value="">All</option>
+      {% for d in devices %}<option value="{{ d['device_no'] }}" {{ 'selected' if args.get('device')==d['device_no'] }}>{{ d['label'] }} ({{ d['device_no'] }})</option>{% endfor %}</select></div>
+    <div><label>Species</label><select name="species"><option value="">Both</option>
+      <option value="dog" {{ 'selected' if args.get('species')=='dog' }}>Dog</option><option value="monkey" {{ 'selected' if args.get('species')=='monkey' }}>Monkey</option></select></div>
+    <div><label>From</label><input type="date" name="from" value="{{ args.get('from','') }}"></div>
+    <div><label>To</label><input type="date" name="to" value="{{ args.get('to','') }}"></div>
+    <div></div>
+    <button class="btn" type="submit">Filter</button>
+  </form>
+
+  <div class="card">
+    <div class="muted" style="margin-bottom:8px">{{ total }} detection{{ '' if total==1 else 's' }}</div>
+    {% if rows %}
+    <table>
+      <thead><tr><th>Snapshot</th><th>Species</th><th>Confidence</th><th>Device</th><th>Time</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{% if r['image'] %}<img data-zoom src="{{ url_for('static', filename='snapshots/' ~ r['image']) }}" alt="{{ r['species'] }}" loading="lazy">{% endif %}</td>
+          <td><span class="badge {{ r['species'] }}">{{ '🐕' if r['species']=='dog' else '🐒' }} {{ r['species'] }}</span></td>
+          <td><div class="mono">{{ '%.0f'|format(r['confidence']*100) }}%</div><div class="bar"><i style="width:{{ r['confidence']*100 }}%"></i></div></td>
+          <td class="mono">{{ r['device_no'] }}</td>
+          <td class="muted">{{ r['created_at'] }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="pager">
+      {% set q = args.to_dict() %}{% set _ = q.pop('page', None) %}
+      {% if page>1 %}<a class="btn ghost sm" href="{{ url_for('history', page=page-1, **q) }}">← Prev</a>{% endif %}
+      <span class="muted">Page {{ page }} / {{ pages }}</span>
+      {% if page<pages %}<a class="btn ghost sm" href="{{ url_for('history', page=page+1, **q) }}">Next →</a>{% endif %}
+    </div>
+    {% else %}<div class="empty">No detections match. Safe and quiet so far. 🌿</div>{% endif %}
+  </div>
+</div></div>
+<div class="lightbox" id="lightbox"><img alt="Snapshot"></div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const el = document.getElementById('chart'), d = JSON.parse(el.dataset.chart);
+new Chart(el, {type:'bar', data:{labels:d.labels.map(x=>x.slice(5)), datasets:[
+  {label:'Dog', data:d.dog, backgroundColor:'#ff5d5d', borderRadius:6},
+  {label:'Monkey', data:d.monkey, backgroundColor:'#ffb02e', borderRadius:6}]},
+  options:{plugins:{legend:{labels:{color:'#e6f5ec'}}}, scales:{x:{ticks:{color:'#8fb3a2'},grid:{display:false}}, y:{beginAtZero:true,ticks:{color:'#8fb3a2',precision:0},grid:{color:'rgba(255,255,255,.06)'}}}}});
+</script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}

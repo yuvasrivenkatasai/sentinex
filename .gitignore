@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+instance/
+static/snapshots/
+runs/
+weights/
+
+/yolov8n.pt
+/models/yolov8*.pt
+
+*.db
+*.sqlite
+*.sqlite3
+*.key
+New Text Document.txt

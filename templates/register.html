@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="auth"><div class="card auth-box wide">
+  <span class="chip"><i></i> New sentinel</span>
+  <h1 style="margin-top:14px">Create account &amp; register device</h1>
+  <p class="muted">Tell us who you are and where your ESP32-CAM is installed.</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <div class="row2">
+      <div><label>Full name</label><input name="name" required value="{{ form.get('name','') }}"></div>
+      <div><label>Phone (optional)</label><input name="phone" value="{{ form.get('phone','') }}"></div>
+    </div>
+    <label>Email</label><input type="email" name="email" required value="{{ form.get('email','') }}">
+    <div class="row2">
+      <div><label>Password</label><input type="password" name="password" minlength="6" required></div>
+      <div><label>Confirm password</label><input type="password" name="confirm" minlength="6" required></div>
+    </div>
+
+    <fieldset class="fieldset">
+      <legend>📍 Device details</legend>
+      <div class="row2">
+        <div><label>Device number</label><input name="device_no" required pattern="[A-Za-z0-9_\-]{3,32}" placeholder="e.g. SNTX-001" value="{{ form.get('device_no','') }}">
+          <div class="hint">Must match <code>DEVICE_NO</code> in the ESP32 firmware.</div></div>
+        <div><label>Device name (optional)</label><input name="label" placeholder="e.g. Main Gate" value="{{ form.get('label','') }}"></div>
+      </div>
+      <div class="row2">
+        <div><label>Latitude</label><input id="lat" name="latitude" type="number" step="any" min="-90" max="90" required placeholder="16.5062" value="{{ form.get('latitude','') }}"></div>
+        <div><label>Longitude</label><input id="lng" name="longitude" type="number" step="any" min="-180" max="180" required placeholder="80.6480" value="{{ form.get('longitude','') }}"></div>
+      </div>
+      <button type="button" class="btn ghost sm" style="margin-top:12px" id="geo">🎯 Use my current location</button>
+      <span class="hint" id="geomsg"></span>
+    </fieldset>
+    <button class="btn block" style="margin-top:22px" type="submit">Create account &amp; register device</button>
+  </form>
+  <p class="muted" style="margin-top:18px;text-align:center">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+</div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/main.js') }}"></script>{% endblock %}

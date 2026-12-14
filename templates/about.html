@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<div class="page"><div class="wrap">
+  <div class="sec-head" style="margin-top:20px"><div class="kicker">RCE × RTIH · Innovation Challenge</div>
+    <h1 style="font-size:clamp(2rem,4vw,3rem);margin:10px 0">AI-driven intelligent system for <span class="grad">proactive human–animal safety</span></h1>
+    <p class="muted">AI-powered detection and intelligent response for safer human–animal coexistence.</p></div>
+
+  <div class="two" style="margin:40px 0">
+    <div class="card"><h3>The problem</h3>
+      <p class="muted" style="margin:8px 0 14px">In urban and semi-urban areas, increasing interactions with street dogs and monkeys create safety concerns for people and damage property, crops and daily activities.</p>
+      <ul class="list-check list-x"><li>Conventional systems detect movement, not the actual animal</li><li>Same response for every species</li><li>Behaviour, proximity and situation are not analysed</li><li>Intervention happens after the encounter</li></ul></div>
+    <div class="card"><h3>Our solution</h3>
+      <p class="muted" style="margin:8px 0 14px">From reactive deterrence to proactive, intelligent safety: real-time identification of dogs and monkeys with controlled, species-aware, non-lethal response.</p>
+      <ul class="list-check"><li>YOLOv8 object detection on live ESP32-CAM frames</li><li>Species-specific buzzer patterns</li><li>Geo-tagged devices and a live map</li><li>Searchable history with snapshots</li></ul></div>
+  </div>
+
+  <div class="sec-head"><div class="kicker">Who benefits</div><h2>People who share space with wildlife</h2></div>
+  <div class="grid g3" style="margin-bottom:46px">
+    <div class="card"><div class="ico c-amber">🌾</div><h3>Farmers &amp; landowners</h3></div>
+    <div class="card"><div class="ico c-cyan">🏘️</div><h3>Residential communities</h3></div>
+    <div class="card"><div class="ico c-green">🚴</div><h3>Delivery personnel</h3></div>
+    <div class="card"><div class="ico c-violet">🚶</div><h3>Pedestrians &amp; commuters</h3></div>
+    <div class="card"><div class="ico c-coral">🧓</div><h3>Women &amp; senior citizens</h3></div>
+    <div class="card"><div class="ico c-cyan">🎓</div><h3>Students</h3></div>
+  </div>
+
+  <div class="sec-head"><div class="kicker">Technology</div><h2>The stack</h2></div>
+  <div class="grid g4" style="margin-bottom:46px">
+    <div class="card"><div class="ico c-green">📷</div><h3>ESP32-CAM</h3><p class="muted">Captures JPEG frames and drives the buzzer.</p></div>
+    <div class="card"><div class="ico c-violet">🧠</div><h3>YOLOv8</h3><p class="muted">Ultralytics detector for dog and monkey.</p></div>
+    <div class="card"><div class="ico c-cyan">🐍</div><h3>Python · Flask</h3><p class="muted">API, MJPEG live stream, auth and SQLite.</p></div>
+    <div class="card"><div class="ico c-amber">🗺️</div><h3>Leaflet map</h3><p class="muted">OpenStreetMap view of every device.</p></div>
+  </div>
+
+  <div class="two" style="margin-bottom:46px">
+    <div class="card"><h3>Hardware wiring</h3>
+      <dl class="pin" style="margin-top:12px">
+        <dt>Buzzer (+)</dt><dd>GPIO 13</dd><dt>Buzzer (−)</dt><dd>GND</dd>
+        <dt>Alert LED</dt><dd>GPIO 4 (on-board flash)</dd><dt>Power</dt><dd>5 V / 2 A supply</dd>
+      </dl>
+      <p class="hint" style="margin-top:12px">For buzzers drawing more than ~20 mA, drive them through an NPN transistor.</p></div>
+    <div class="card"><h3>Team</h3>
+      <div class="list" style="margin-top:12px">
+        <div class="team"><div class="avatar">S</div><div><b>Team Sentinex</b><div class="muted" style="font-size:.88rem">YUVA · Jashuva</div></div></div>
+        <div class="team"><div class="avatar b">R</div><div><b>Ramachandra College of Engineering</b><div class="muted" style="font-size:.88rem">Institution</div></div></div>
+        <div class="team"><div class="avatar c">M</div><div><b>Mrs S Anantha Kranthi</b><div class="muted" style="font-size:.88rem">Mentor</div></div></div>
+      </div></div>
+  </div>
+</div></div>
+{% endblock %}

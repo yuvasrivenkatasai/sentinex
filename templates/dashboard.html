@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}
+<div class="page"><div class="wrap">
+  <div class="page-head">
+    <div><span class="chip"><i></i> Live operations</span><h1 style="margin-top:10px">Control dashboard</h1></div>
+    <div class="muted mono" style="font-size:.82rem">Model: {{ model_mode }}</div>
+  </div>
+  {% if model_warning %}<div class="banner">⚠ {{ model_warning }}</div>{% endif %}
+
+  <div class="statstrip" style="margin-bottom:20px">
+    <div class="stat dev"><b id="s-online">0/{{ devices|length }}</b><span>Devices online</span></div>
+    <div class="stat all"><b id="s-fps">0</b><span>Stream FPS</span></div>
+    <div class="stat dog"><b id="s-dogs">0</b><span>Dogs today</span></div>
+    <div class="stat monkey"><b id="s-monkeys">0</b><span>Monkeys today</span></div>
+  </div>
+
+  {% if not devices %}
+    <div class="card empty">No devices yet. Add one below.</div>
+  {% endif %}
+
+  <div class="dash">
+    <div class="stack">
+      <div class="card">
+        <div class="tabs" id="tabs">
+          {% for d in devices %}<button data-dev="{{ d['device_no'] }}" class="{{ 'on' if loop.first }}">{{ d['label'] }} · {{ d['device_no'] }}</button>{% endfor %}
+        </div>
+        <div class="feed">
+          {% if devices %}<img id="feed" src="{{ url_for('video_feed', device_no=devices[0]['device_no']) }}" alt="Live camera feed">{% endif %}
+          <div class="hud"><span class="pill off" id="p-state"><i></i>OFFLINE</span><span class="pill" id="p-fps">0 FPS</span></div>
+          <div class="alertbar" id="alertbar"><span style="font-size:1.4rem">🔔</span><span id="alerttext"></span></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center">
+          <button class="btn amber sm" id="testbuzz">🔔 Test buzzer</button>
+          <span class="muted" style="font-size:.82rem">Rings on the device with the next frame it sends.</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📍 Device location</h3>
+        <div id="map" data-devices='{{ devices|map(attribute="device_no")|list|tojson }}'></div>
+        <p class="muted mono" id="coords" style="margin-top:10px;font-size:.84rem"></p>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <h3>🚨 Recent alerts</h3>
+        <div class="list" id="recent"><div class="empty">No detections yet.</div></div>
+        <a class="btn ghost sm block" style="margin-top:14px" href="{{ url_for('history') }}">View full history</a>
+      </div>
+
+      <div class="card">
+        <h3>Your devices</h3>
+        <div class="list">
+          {% for d in devices %}
+          <div class="item" style="flex-wrap:wrap">
+            <div style="flex:1;min-width:140px"><div class="sp" style="color:var(--text)">{{ d['label'] }}</div>
+              <div class="muted mono" style="font-size:.78rem">{{ d['device_no'] }} · {{ '%.5f'|format(d['latitude']) }}, {{ '%.5f'|format(d['longitude']) }}</div></div>
+            <span class="pill off" data-state="{{ d['device_no'] }}"><i></i>OFFLINE</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>✈️ Telegram alerts</h3>
+        {% if not tg_ready %}
+          <p class="muted" style="font-size:.88rem;margin-top:8px">Server has no bot token yet. Create a bot with <b>@BotFather</b> and set <code>TELEGRAM_BOT_TOKEN</code> (see README).</p>
+        {% elif tg_connected %}
+          <p style="margin:8px 0 12px"><span class="badge" style="background:rgba(46,229,157,.15);color:var(--green)">Connected</span>
+            <span class="muted" style="font-size:.85rem"> Dog &amp; monkey alerts with a snapshot go to your Telegram.</span></p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <form method="post" action="{{ url_for('telegram_test') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn sm" type="submit">Send test</button></form>
+            <form method="post" action="{{ url_for('telegram_disconnect') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn ghost sm" type="submit">Disconnect</button></form>
+          </div>
+        {% else %}
+          <ol class="muted" style="font-size:.88rem;margin:8px 0 12px 18px;display:grid;gap:4px">
+            <li>Open your bot{% if tg_bot %} <b>@{{ tg_bot }}</b>{% endif %} and press <b>Start</b>.</li>
+            <li>Come back here and click <b>Verify</b>.</li>
+          </ol>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            {% if tg_link %}<a class="btn amber sm" href="{{ tg_link }}" target="_blank" rel="noopener">Open bot in Telegram</a>{% endif %}
+            <form method="post" action="{{ url_for('telegram_connect') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="btn sm" type="submit">Verify</button></form>
+          </div>
+        {% endif %}
+      </div>
+
+      <details class="card">
+        <summary>Add another device</summary>
+        <form method="post" action="{{ url_for('add_device') }}">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <label>Device number</label><input name="device_no" required pattern="[A-Za-z0-9_\-]{3,32}" placeholder="SNTX-002">
+          <label>Device name</label><input name="label" placeholder="North Field">
+          <div class="row2"><div><label>Latitude</label><input name="latitude" type="number" step="any" required></div>
+          <div><label>Longitude</label><input name="longitude" type="number" step="any" required></div></div>
+          <button type="button" class="btn ghost sm" data-geo style="margin-top:10px">🎯 Use my location</button> <span class="hint geomsg"></span>
+          <button class="btn block" style="margin-top:14px" type="submit">Add device</button>
+        </form>
+      </details>
+
+      <details class="card">
+        <summary>ESP32-CAM connection</summary>
+        <p class="muted" style="margin:10px 0 8px;font-size:.88rem">Point the firmware at this endpoint (use your PC's LAN IP):</p>
+        <div class="code" id="endpoint"></div>
+      </details>
+    </div>
+  </div>
+</div></div>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>window.CSRF = "{{ csrf_token() }}";</script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
